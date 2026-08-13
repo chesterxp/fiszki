@@ -40,8 +40,13 @@ export function initializeWords() {
     .filter((w) => !existingKeys.has(naturalKey(w)))
 
   if (missingSeedWords.length > 0 || meta.schemaVersion !== SCHEMA_VERSION) {
+    const migrated = existing.map((w) =>
+      w.box === undefined || w.nextReviewAt === undefined
+        ? { ...w, box: 0, nextReviewAt: null }
+        : w,
+    )
     writeMeta({ schemaVersion: SCHEMA_VERSION })
-    return persist([...existing, ...missingSeedWords])
+    return persist([...migrated, ...missingSeedWords])
   }
 
   return existing

@@ -4,12 +4,23 @@ export const DEFAULT_CATEGORIES = [
   { key: 'work', label: 'Praca', color: 'indigo' },
   { key: 'travel', label: 'Podróże', color: 'teal' },
   { key: 'daily', label: 'Codzienne czynności', color: 'green' },
+  { key: 'finanse', label: 'Finanse', color: 'amber' },
+  { key: 'biznes', label: 'Biznes', color: 'deep-purple' },
+  { key: 'technologia', label: 'Technologia', color: 'cyan' },
+  { key: 'przemieszczanie-sie', label: 'Przemieszczanie się', color: 'brown' },
+  { key: 'zdrowie', label: 'Zdrowie', color: 'red' },
+  { key: 'edukacja', label: 'Edukacja', color: 'purple' },
+  { key: 'pogoda', label: 'Pogoda', color: 'light-blue' },
+  { key: 'zakupy', label: 'Zakupy', color: 'pink' },
+  { key: 'sport', label: 'Sport', color: 'lime' },
+  { key: 'natura', label: 'Natura', color: 'light-green' },
 ]
 
 export const CATEGORY_COLOR_PALETTE = [
   'orange', 'blue', 'indigo', 'teal', 'green',
-  'purple', 'pink', 'cyan', 'deep-orange', 'brown',
-  'blue-grey', 'lime',
+  'amber', 'deep-purple', 'cyan', 'brown', 'red',
+  'purple', 'light-blue', 'pink', 'lime', 'light-green',
+  'blue-grey', 'deep-orange',
 ]
 
 const DIACRITICS_MAP = {

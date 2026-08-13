@@ -3,8 +3,10 @@ import { computed, ref } from 'vue'
 import { useWordsStore } from '../stores/words.js'
 import CategoryChip from '../components/CategoryChip.vue'
 import CategoryFilter from '../components/CategoryFilter.vue'
+import { isSpeechSupported, speak } from '../utils/speech.js'
 
 const wordsStore = useWordsStore()
+const speechSupported = isSpeechSupported()
 const category = ref(null)
 const search = ref('')
 
@@ -48,6 +50,10 @@ const filteredWords = computed(() => {
 
 function removeWord(id) {
   wordsStore.remove(id)
+}
+
+function speakWord(en) {
+  speak(en)
 }
 </script>
 
@@ -110,7 +116,16 @@ function removeWord(id) {
         <v-card rounded="lg" elevation="1" class="pa-4">
           <div class="d-flex justify-space-between align-start">
             <div>
-              <div class="text-h6 font-weight-bold">{{ word.en }}</div>
+              <div class="d-flex align-center ga-1">
+                <span class="text-h6 font-weight-bold">{{ word.en }}</span>
+                <v-btn
+                  v-if="speechSupported"
+                  icon="mdi-volume-high"
+                  variant="text"
+                  size="x-small"
+                  @click="speakWord(word.en)"
+                />
+              </div>
               <div class="text-body-2 text-medium-emphasis">{{ word.pl }}</div>
             </div>
             <div class="d-flex flex-column align-end ga-1">

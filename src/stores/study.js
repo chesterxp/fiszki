@@ -1,8 +1,11 @@
 import { defineStore } from 'pinia'
 import { useWordsStore } from './words.js'
+import { useStreakStore } from './streak.js'
 import { shuffle } from '../utils/shuffle.js'
-import { MASTERY_THRESHOLD } from '../models/word.js'
+import { REVIEW_INTERVALS_DAYS, MASTERY_BOX } from '../models/word.js'
 import { loadJSON, saveJSON } from '../services/storage.js'
+
+const DAY_MS = 24 * 60 * 60 * 1000
 
 const DIRECTION_KEY = 'fiszki:direction'
 const SESSION_SIZE = 20
@@ -40,8 +43,9 @@ export const useStudyStore = defineStore('study', {
 
     startSession(categoryKey = null) {
       const wordsStore = useWordsStore()
+      const now = Date.now()
       const pool = wordsStore.words.filter((w) => {
-        if (w.masteredAt !== null) return false
+        if (w.nextReviewAt !== null && w.nextReviewAt > now) return false
         if (categoryKey && w.category !== categoryKey) return false
         return true
       })
@@ -50,6 +54,10 @@ export const useStudyStore = defineStore('study', {
       this.sessionStats = { reviewed: 0, correct: 0, wrong: 0 }
       this.started = true
       this.initialCount = this.sessionQueue.length
+
+      if (this.initialCount > 0) {
+        useStreakStore().recordActivity()
+      }
     },
 
     reveal() {
@@ -61,21 +69,21 @@ export const useStudyStore = defineStore('study', {
       const word = this.currentWord
       if (!word) return
 
-      const streak = word.streak + 1
+      const box = Math.min(word.box + 1, REVIEW_INTERVALS_DAYS.length)
+      const now = Date.now()
       const patch = {
-        streak,
-        lastReviewedAt: Date.now(),
+        streak: word.streak + 1,
+        box,
+        nextReviewAt: now + REVIEW_INTERVALS_DAYS[box - 1] * DAY_MS,
+        lastReviewedAt: now,
         totalCorrect: word.totalCorrect + 1,
       }
 
-      this.sessionQueue.shift()
-
-      if (streak >= MASTERY_THRESHOLD) {
-        patch.masteredAt = Date.now()
-      } else {
-        this.sessionQueue.push(word.id)
+      if (box >= MASTERY_BOX && word.masteredAt === null) {
+        patch.masteredAt = now
       }
 
+      this.sessionQueue.shift()
       wordsStore.update(word.id, patch)
       this.sessionStats.reviewed += 1
       this.sessionStats.correct += 1
@@ -89,6 +97,8 @@ export const useStudyStore = defineStore('study', {
 
       wordsStore.update(word.id, {
         streak: 0,
+        box: 0,
+        nextReviewAt: Date.now(),
         lastReviewedAt: Date.now(),
         totalWrong: word.totalWrong + 1,
       })

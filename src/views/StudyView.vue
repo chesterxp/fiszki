@@ -2,14 +2,12 @@
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStudyStore } from '../stores/study.js'
-import { useWordsStore } from '../stores/words.js'
 import WordCard from '../components/WordCard.vue'
 import SessionProgress from '../components/SessionProgress.vue'
 import CategoryFilter from '../components/CategoryFilter.vue'
 
 const router = useRouter()
 const study = useStudyStore()
-const wordsStore = useWordsStore()
 const category = ref(null)
 
 onMounted(() => {
@@ -55,11 +53,13 @@ function backToDashboard() {
       <CategoryFilter v-model="category" />
     </div>
 
-    <template v-if="wordsStore.inProgressCount === 0">
+    <template v-if="study.initialCount === 0">
       <v-card rounded="xl" class="pa-8 text-center" elevation="2">
         <v-icon icon="mdi-check-decagram" size="48" color="success" class="mb-2" />
-        <h2 class="text-h5 mb-2">Wszystkie słówka opanowane!</h2>
-        <p class="text-body-2 text-medium-emphasis mb-4">Dodaj nowe słówka, aby kontynuować naukę.</p>
+        <h2 class="text-h5 mb-2">Brak słówek do powtórki w tej chwili</h2>
+        <p class="text-body-2 text-medium-emphasis mb-4">
+          Wróć później na kolejną turę powtórek albo dodaj nowe słówka.
+        </p>
         <v-btn color="primary" to="/words/add">Dodaj słówko</v-btn>
       </v-card>
     </template>

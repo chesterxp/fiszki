@@ -13,6 +13,13 @@ export function initializeCategories() {
   if (existing === null) {
     return persist(DEFAULT_CATEGORIES)
   }
+
+  const existingKeys = new Set(existing.map((c) => c.key))
+  const missingDefaults = DEFAULT_CATEGORIES.filter((c) => !existingKeys.has(c.key))
+  if (missingDefaults.length > 0) {
+    return persist([...existing, ...missingDefaults])
+  }
+
   return existing
 }
 

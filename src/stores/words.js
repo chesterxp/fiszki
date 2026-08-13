@@ -19,6 +19,9 @@ export const useWordsStore = defineStore('words', {
     inProgressCount: (state) => state.words.filter((w) => w.masteredAt === null).length,
 
     totalCount: (state) => state.words.length,
+
+    dueCount: (state) =>
+      state.words.filter((w) => w.nextReviewAt === null || w.nextReviewAt <= Date.now()).length,
   },
 
   actions: {
